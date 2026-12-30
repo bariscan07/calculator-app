@@ -4,19 +4,18 @@ A full-stack calculator: a React frontend that talks over HTTP to a Go microserv
 
 ## Status
 
-Building, in five steps. Update this section when a step is finished.
+Building, in four steps. Update this section when a step is finished.
 
 1. Done: addition end to end, with keyboard input and the loading, error, and service-unreachable states.
 2. Done: subtract, multiply, divide.
-3. Next: percent, square root, power.
-4. Done, ahead of step 3: Docker, with one Dockerfile per side plus a compose file.
-5. Final pass: follow the README from a fresh clone, regenerate the coverage reports, and check every deliverable.
+3. Done: Docker, with one Dockerfile per side plus a compose file.
+4. Next: final pass: follow the README from a fresh clone, regenerate the coverage reports, and check every deliverable.
 
 ## Deliverables
 
 The project brief asks for these. All of them must be in the repository before the project is finished.
 
-- Frontend and backend code. The brief requires the four basic operations; percent, square root, power, and Docker are optional there but in scope here.
+- Frontend and backend code. The brief requires the four basic operations; Docker is optional there but in scope here.
 - A root `README.md` with setup instructions, API usage with example requests and responses (errors included), and the design decisions with their reasons.
 - Unit tests for both sides, and a coverage report for each that anyone can regenerate with a documented command.
 - Docker files that run the frontend and backend together with one command.
@@ -27,14 +26,13 @@ The project brief asks for these. All of them must be in the repository before t
 - Backend: a single Go microservice.
 - The backend is the only place that calculates. The frontend handles input, display, and request state, and never computes a result itself, not even as a fallback when the API is down.
 - One repository, with `frontend/` and `backend/` independently buildable and testable. They share nothing except the HTTP contract.
-- Operations: add, subtract, multiply, divide, percent, square root, power. Keyboard input is supported. No history or memory keys.
+- Operations: add, subtract, multiply, divide. Keyboard input is supported. No history or memory keys.
 - API: one operation per request, sent as `operation` plus `operands`. There is no expression parser, so chained input runs left to right: `2 + 3 × 4` gives `20`.
 - Numbers: decimal, not `float64`, so `0.1 + 0.2` is exactly `0.3`. Numbers travel as JSON strings in both directions.
-- Percent: `%` always divides by 100, so `200 + 10%` gives `200.1`.
 - Precision: `cockroachdb/apd`, working to 34 significant digits. A response carries the full `result`, which the frontend sends back when chaining, and a `display` value rounded to 16 digits, so the frontend never rounds.
 - Origin: the frontend server (Vite in development, the web server in Docker) forwards `/api` to the backend, so there is no CORS handling.
 - Division by zero, including `0 ÷ 0`: status 422 with the code `division_by_zero`.
-- Negative numbers: the minus key only subtracts, and an operator pressed after another replaces it. A `±` key is a candidate for step 3.
+- Negative numbers: the minus key only subtracts, and an operator pressed after another replaces it.
 - Docker: `compose.yaml` publishes only the frontend, on `127.0.0.1:3000`. nginx serves the page and forwards `/api`. The backend image is built from `scratch`, so it has no shell. Neither container runs as root.
 - Persistence: none.
 - Tooling: Vite, Vitest with React Testing Library, plain CSS modules. Docker runs both services together, but each side must also run without it.

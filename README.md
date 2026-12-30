@@ -2,7 +2,7 @@
 
 A calculator with a React frontend and a Go backend. The backend does all the arithmetic, in decimal, so `0.1 + 0.2` is exactly `0.3`. The frontend handles input and display, and calls the backend over a small JSON API.
 
-Addition, subtraction, multiplication and division work today. Percent, square root and power are planned.
+It adds, subtracts, multiplies and divides.
 
 There are two ways to run it. Docker needs nothing else installed; running without Docker is better for changing the code.
 
@@ -186,7 +186,7 @@ frontend/
 
 **Only the backend calculates.** There is one implementation of the arithmetic to test and trust. The cost is that the calculator needs the backend for every result, so the frontend handles a slow or missing backend carefully.
 
-**Decimal numbers, not floating point.** People expect `0.1 + 0.2` to be `0.3`. Go's standard library has no decimal type, so this uses [apd](https://github.com/cockroachdb/apd), chosen because it also provides decimal square root and power. It is the backend's only dependency. Decimal arithmetic is slower than `float64`, which does not matter here.
+**Decimal numbers, not floating point.** People expect `0.1 + 0.2` to be `0.3`. Go's standard library has no decimal type, so this uses [apd](https://github.com/cockroachdb/apd), which rounds to a chosen number of significant digits and returns failures as errors. It is the backend's only dependency. Decimal arithmetic is slower than `float64`, which does not matter here.
 
 **Separate `result` and `display` values.** Some numbers, such as one third, have no exact decimal form. Calculating with 34 digits and showing 16 hides the tiny errors this causes, so `1 ÷ 3 × 3` shows `1`. Subtracting nearly equal numbers can still reveal one: `1 ÷ 3 × 3 − 1` shows `-1e-34`, not `0`. The backend does the rounding, so the frontend never does arithmetic.
 
