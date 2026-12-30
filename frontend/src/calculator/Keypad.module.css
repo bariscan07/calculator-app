@@ -1,0 +1,51 @@
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-areas:
+    'clear  clear  clear  backspace'
+    'digit7 digit8 digit9 add'
+    'digit4 digit5 digit6 add'
+    'digit1 digit2 digit3 equals'
+    'digit0 digit0 point  equals';
+  gap: 0.5rem;
+}
+
+.key {
+  min-height: 3.5rem;
+  border: 0;
+  border-radius: 1rem;
+  font: inherit;
+  font-size: 1.375rem;
+  color: var(--text);
+  background: var(--key);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.key:hover {
+  background: var(--key-hover);
+}
+
+.key:active {
+  transform: scale(0.97);
+}
+
+.key:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.operator {
+  font-size: 1.75rem;
+  color: var(--accent);
+}
+
+.equals {
+  font-size: 1.75rem;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.equals:hover {
+  background: var(--accent-hover);
+}
