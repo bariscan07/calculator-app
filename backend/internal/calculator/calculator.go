@@ -15,11 +15,17 @@ type Operation string
 
 // The supported operations.
 const (
-	Add Operation = "add"
+	Add      Operation = "add"
+	Subtract Operation = "subtract"
+	Multiply Operation = "multiply"
+	Divide   Operation = "divide"
 )
 
 // ErrUnknownOperation means that an operation is not supported.
 var ErrUnknownOperation = errors.New("unknown operation")
+
+// ErrDivisionByZero means that the divisor is zero, whatever is being divided.
+var ErrDivisionByZero = errors.New("division by zero")
 
 // OperandCountError means that an operation got the wrong number of operands.
 type OperandCountError struct {
@@ -45,6 +51,12 @@ func Calculate(operation Operation, operands ...Number) (Number, error) {
 	switch operation {
 	case Add:
 		return binary(operation, arithmetic.Add, operands)
+	case Subtract:
+		return binary(operation, arithmetic.Sub, operands)
+	case Multiply:
+		return binary(operation, arithmetic.Mul, operands)
+	case Divide:
+		return binary(operation, divide, operands)
 	default:
 		return Number{}, ErrUnknownOperation
 	}
@@ -61,4 +73,11 @@ func binary(operation Operation, apply binaryFunc, operands []Number) (Number, e
 		return Number{}, fmt.Errorf("%s: %w", operation, err)
 	}
 	return newNumber(&result)
+}
+
+func divide(result, x, y *apd.Decimal) (apd.Condition, error) {
+	if y.IsZero() {
+		return 0, ErrDivisionByZero
+	}
+	return arithmetic.Quo(result, x, y)
 }

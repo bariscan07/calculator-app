@@ -26,6 +26,7 @@ var (
 	errInvalidJSON      = &apiError{http.StatusBadRequest, "invalid_json", "The request body is not valid JSON."}
 	errWrongType        = &apiError{http.StatusBadRequest, "invalid_request", "The operation must be a string and the operands must be a list of strings."}
 	errUnknownOperation = &apiError{http.StatusBadRequest, "unknown_operation", "The operation is missing or not supported."}
+	errDivisionByZero   = &apiError{http.StatusUnprocessableEntity, "division_by_zero", "Can't divide by zero."}
 	errOutOfRange       = &apiError{http.StatusUnprocessableEntity, "result_out_of_range", "The result is too large or too close to zero."}
 	errInternal         = &apiError{http.StatusInternalServerError, "internal_error", "Something went wrong in the calculator service."}
 )
@@ -43,6 +44,8 @@ func toAPIError(err error) *apiError {
 			fmt.Sprintf("Wrong number of operands: expected %d, got %d.", count.Want, count.Got)}
 	case errors.Is(err, calculator.ErrUnknownOperation):
 		return errUnknownOperation
+	case errors.Is(err, calculator.ErrDivisionByZero):
+		return errDivisionByZero
 	case errors.Is(err, calculator.ErrOutOfRange):
 		return errOutOfRange
 	default:

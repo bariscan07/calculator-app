@@ -2,7 +2,7 @@
 
 A calculator with a React frontend and a Go backend. The backend does all the arithmetic, in decimal, so `0.1 + 0.2` is exactly `0.3`. The frontend handles input and display, and calls the backend over a small JSON API.
 
-Addition works today. Subtraction, multiplication, division, percent, square root, power and Docker support are planned.
+Addition, subtraction, multiplication and division work today. Percent, square root, power and Docker support are planned.
 
 ## Run it
 
@@ -23,7 +23,7 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:5173>. You can click the keys or type: digits, `.` or `,`, `+`, `Enter` or `=`, `Backspace`, and `Escape` to clear.
+Open <http://localhost:5173>. You can click the keys or type: digits, `.` or `,`, `+`, `-`, `*`, `/`, `Enter` or `=`, `Backspace`, and `Escape` to clear.
 
 If PowerShell refuses to run `npm`, use `npm.cmd` instead.
 
@@ -76,10 +76,12 @@ npm run coverage
 
 Applies one operation to its operands.
 
-| Field       | Type            | Meaning                                    |
-| ----------- | --------------- | ------------------------------------------ |
-| `operation` | string          | `add`, which takes two operands            |
-| `operands`  | list of strings | Numbers such as `"12"`, `"-0.5"`, `"1e20"` |
+| Field       | Type            | Meaning                                        |
+| ----------- | --------------- | ---------------------------------------------- |
+| `operation` | string          | `add`, `subtract`, `multiply` or `divide`      |
+| `operands`  | list of strings | Two numbers such as `"12"`, `"-0.5"`, `"1e20"` |
+
+The order of the operands matters: `subtract` takes the second from the first, and `divide` divides the first by the second.
 
 An operand can have up to 64 characters, and its size must be between `1e-999` and `1e999`, or zero. Numbers are strings because many JSON parsers, including the one in browsers, read JSON numbers as floating point and lose digits.
 
@@ -104,6 +106,16 @@ Response, with status 200:
 - `result` has up to 34 significant digits. Use it as an operand to calculate further.
 - `display` is the same number rounded to 16 digits, for people to read.
 
+The two differ when the exact answer is longer, as in `2 ÷ 3`:
+
+```sh
+curl -X POST http://127.0.0.1:8080/api/v1/calculate -d '{"operation":"divide","operands":["2","3"]}'
+```
+
+```json
+{ "result": "0.6666666666666666666666666666666667", "display": "0.6666666666666667" }
+```
+
 ### Errors
 
 Every error has the same shape. Programs can rely on `code`; the wording of `message` may change.
@@ -126,6 +138,7 @@ curl -X POST http://127.0.0.1:8080/api/v1/calculate -d '{"operation":"add","oper
 | 404    | `not_found`           | Unknown address                                                |
 | 405    | `method_not_allowed`  | Wrong HTTP method; the `Allow` header lists the right ones     |
 | 413    | `body_too_large`      | The body is over 4 KiB                                         |
+| 422    | `division_by_zero`    | The request is valid, but the second operand of `divide` is zero |
 | 422    | `result_out_of_range` | The request is valid, but the result is too large or too close to zero |
 | 500    | `internal_error`      | A fault in the service; details appear only in its log         |
 
@@ -151,9 +164,11 @@ frontend/src/
 
 **Decimal numbers, not floating point.** People expect `0.1 + 0.2` to be `0.3`. Go's standard library has no decimal type, so this uses [apd](https://github.com/cockroachdb/apd), chosen because it also provides decimal square root and power. It is the backend's only dependency. Decimal arithmetic is slower than `float64`, which does not matter here.
 
-**Separate `result` and `display` values.** Some numbers, such as one third, have no exact decimal form. Calculating with 34 digits and showing 16 hides the tiny errors this causes. The backend does the rounding, so the frontend never does arithmetic.
+**Separate `result` and `display` values.** Some numbers, such as one third, have no exact decimal form. Calculating with 34 digits and showing 16 hides the tiny errors this causes, so `1 ÷ 3 × 3` shows `1`. Subtracting nearly equal numbers can still reveal one: `1 ÷ 3 × 3 − 1` shows `-1e-34`, not `0`. The backend does the rounding, so the frontend never does arithmetic.
 
-**One endpoint, one operation per request.** All operations share the same validation and errors, and adding one does not add a route. No expression parser is needed. In exchange, there is no operator precedence: calculations run left to right, as on a pocket calculator.
+**One endpoint, one operation per request.** All operations share the same validation and errors, and adding one does not add a route. No expression parser is needed. In exchange, there is no operator precedence: calculations run left to right, as on a pocket calculator, so `2 + 3 × 4` gives `20`.
+
+**The minus key only subtracts.** Pressing an operator right after another replaces it, which makes a mistaken key easy to correct. The cost is that a negative second number cannot be typed: `5 × −3` becomes `5 − 3`. The API does accept negative operands.
 
 **Typing never waits for the network.** The frontend queues each step and sends them one at a time. A step leaves the queue only when its result arrives, so a failed request loses nothing and can be retried. While the backend is unreachable, typing a new number after `=` does not replace the waiting calculation; you retry or clear it first. Answers to cancelled steps are ignored.
 

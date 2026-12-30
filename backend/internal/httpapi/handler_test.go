@@ -44,6 +44,9 @@ func TestCalculate(t *testing.T) {
 	tests := []struct{ name, body, want string }{
 		{"decimals", `{"operation":"add","operands":["0.1","0.2"]}`, `{"result":"0.3","display":"0.3"}`},
 		{"zero is a valid operand", `{"operation":"add","operands":["0","0"]}`, `{"result":"0","display":"0"}`},
+		{"subtract", `{"operation":"subtract","operands":["2","5"]}`, `{"result":"-3","display":"-3"}`},
+		{"multiply", `{"operation":"multiply","operands":["1.5","-4"]}`, `{"result":"-6","display":"-6"}`},
+		{"divide", `{"operation":"divide","operands":["2","3"]}`, `{"result":"0.6666666666666666666666666666666667","display":"0.6666666666666667"}`},
 		{"display is rounded", `{"operation":"add","operands":["1","1e-20"]}`, `{"result":"1.00000000000000000001","display":"1"}`},
 	}
 	for _, tt := range tests {
@@ -82,6 +85,7 @@ func TestCalculateErrors(t *testing.T) {
 		{"NaN operand", `{"operation":"add","operands":["NaN","1"]}`, 400, "invalid_operand"},
 		{"huge operand", `{"operation":"add","operands":["1e5000","1"]}`, 400, "invalid_operand"},
 		{"huge result", `{"operation":"add","operands":["9e999","9e999"]}`, 422, "result_out_of_range"},
+		{"division by zero", `{"operation":"divide","operands":["8","0"]}`, 422, "division_by_zero"},
 		{"huge body", `{"operation":"` + strings.Repeat("a", maxBodyBytes) + `"}`, 413, "body_too_large"},
 	}
 	for _, tt := range tests {

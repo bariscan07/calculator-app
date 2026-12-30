@@ -1,3 +1,4 @@
+import type { Operation } from '../api/calculatorApi'
 import type { Action } from './calculatorState'
 import styles from './Keypad.module.css'
 import { OPERATIONS } from './operations'
@@ -21,6 +22,17 @@ const digits = Array.from({ length: 10 }, (_, digit): Key => {
   }
 })
 
+function operatorKey(operation: Operation): Key {
+  const { symbol, name } = OPERATIONS[operation]
+  return {
+    label: symbol,
+    name,
+    area: operation,
+    action: { type: 'operator', operation },
+    kind: 'operator',
+  }
+}
+
 /** Listed in reading order, which is also the Tab order. */
 const KEYS: readonly Key[] = [
   { label: 'C', name: 'Clear', area: 'clear', action: { type: 'clear' } },
@@ -30,29 +42,26 @@ const KEYS: readonly Key[] = [
     area: 'backspace',
     action: { type: 'backspace' },
   },
+  operatorKey('divide'),
   ...digits.slice(7, 10),
-  {
-    label: OPERATIONS.add.symbol,
-    name: OPERATIONS.add.name,
-    area: 'add',
-    action: { type: 'operator', operation: 'add' },
-    kind: 'operator',
-  },
+  operatorKey('multiply'),
   ...digits.slice(4, 7),
+  operatorKey('subtract'),
   ...digits.slice(1, 4),
-  {
-    label: '=',
-    name: 'Equals',
-    area: 'equals',
-    action: { type: 'equals' },
-    kind: 'equals',
-  },
+  operatorKey('add'),
   ...digits.slice(0, 1),
   {
     label: '.',
     name: 'Decimal point',
     area: 'point',
     action: { type: 'point' },
+  },
+  {
+    label: '=',
+    name: 'Equals',
+    area: 'equals',
+    action: { type: 'equals' },
+    kind: 'equals',
   },
 ]
 

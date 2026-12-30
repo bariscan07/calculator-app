@@ -2,11 +2,11 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-areas:
-    'clear  clear  clear  backspace'
-    'digit7 digit8 digit9 add'
-    'digit4 digit5 digit6 add'
-    'digit1 digit2 digit3 equals'
-    'digit0 digit0 point  equals';
+    'clear  clear  backspace divide'
+    'digit7 digit8 digit9    multiply'
+    'digit4 digit5 digit6    subtract'
+    'digit1 digit2 digit3    add'
+    'digit0 digit0 point     equals';
   gap: 0.5rem;
 }
 

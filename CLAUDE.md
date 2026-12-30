@@ -7,8 +7,8 @@ A full-stack calculator: a React frontend that talks over HTTP to a Go microserv
 Building, in five steps. Update this section when a step is finished.
 
 1. Done: addition end to end, with keyboard input and the loading, error, and service-unreachable states.
-2. Next: subtract, multiply, divide.
-3. Percent, square root, power.
+2. Done: subtract, multiply, divide.
+3. Next: percent, square root, power.
 4. Docker: one Dockerfile per side plus a compose file.
 5. Final pass: follow the README from a fresh clone, regenerate the coverage reports, and check every deliverable.
 
@@ -33,6 +33,8 @@ The project brief asks for these. All of them must be in the repository before t
 - Percent: `%` always divides by 100, so `200 + 10%` gives `200.1`.
 - Precision: `cockroachdb/apd`, working to 34 significant digits. A response carries the full `result`, which the frontend sends back when chaining, and a `display` value rounded to 16 digits, so the frontend never rounds.
 - Origin: the frontend server (Vite in development, the web server in Docker) forwards `/api` to the backend, so there is no CORS handling.
+- Division by zero, including `0 ÷ 0`: status 422 with the code `division_by_zero`.
+- Negative numbers: the minus key only subtracts, and an operator pressed after another replaces it. A `±` key is a candidate for step 3.
 - Persistence: none.
 - Tooling: Vite, Vitest with React Testing Library, plain CSS modules. Docker runs both services together, but each side must also run without it.
 

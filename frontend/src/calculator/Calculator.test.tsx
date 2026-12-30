@@ -71,6 +71,30 @@ test('adds two numbers with the keyboard', async () => {
   expect(sentBody(0)).toEqual({ operation: 'add', operands: ['12', '34'] })
 })
 
+test.each([
+  { name: 'Subtract', key: '-', symbol: '−', operation: 'subtract' },
+  { name: 'Multiply', key: '*', symbol: '×', operation: 'multiply' },
+  { name: 'Divide', key: '/', symbol: '÷', operation: 'divide' },
+])(
+  '$name works from the keypad and the keyboard',
+  async ({ name, key, symbol, operation }) => {
+    fetchMock.mockImplementation(async () => result('2'))
+    const { user, click } = setup()
+
+    await click('8', name)
+    expect(pending()).toHaveTextContent(`8 ${symbol}`)
+    await click('4', 'Equals')
+    expect(await screen.findByText('Result: 2')).toBeInTheDocument()
+
+    await user.keyboard(`{Escape}8${key}4=`)
+    expect(await screen.findByText('Result: 2')).toBeInTheDocument()
+
+    const expected = { operation, operands: ['8', '4'] }
+    expect(sentBody(0)).toEqual(expected)
+    expect(sentBody(1)).toEqual(expected)
+  },
+)
+
 test('sends the full value, not the rounded one, when chaining', async () => {
   fetchMock
     .mockResolvedValueOnce(result('0.99999', '1'))
@@ -98,6 +122,7 @@ test('Enter means equals after clicking a key', async () => {
 test('Enter presses a key that was focused with Tab', async () => {
   const { user } = setup()
 
+  await user.tab()
   await user.tab()
   await user.tab()
   await user.tab()
@@ -231,6 +256,27 @@ test('shows why a calculation was refused, without offering a retry', async () =
   expect(
     screen.queryByRole('button', { name: 'Try again' }),
   ).not.toBeInTheDocument()
+})
+
+test('a division by zero can be corrected with backspace', async () => {
+  const message = "Can't divide by zero."
+  fetchMock
+    .mockResolvedValueOnce(
+      json(422, { error: { code: 'division_by_zero', message } }),
+    )
+    .mockResolvedValueOnce(result('4'))
+  const { user } = setup()
+
+  await user.keyboard('8/0=')
+  await vi.waitFor(() =>
+    expect(screen.getByRole('alert')).toHaveTextContent(message),
+  )
+  expect(pending()).toHaveTextContent('8 ÷ 0')
+
+  await user.keyboard('{Backspace}2=')
+  expect(await screen.findByText('Result: 4')).toBeInTheDocument()
+  expect(screen.getByRole('alert')).toBeEmptyDOMElement()
+  expect(sentBody(1)).toEqual({ operation: 'divide', operands: ['8', '2'] })
 })
 
 test('explains a missing number without calling the service', async () => {

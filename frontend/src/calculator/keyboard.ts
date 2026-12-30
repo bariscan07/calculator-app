@@ -9,6 +9,12 @@ export function actionForKey(key: string): Action | null {
       return { type: 'point' }
     case '+':
       return { type: 'operator', operation: 'add' }
+    case '-':
+      return { type: 'operator', operation: 'subtract' }
+    case '*':
+      return { type: 'operator', operation: 'multiply' }
+    case '/':
+      return { type: 'operator', operation: 'divide' }
     case '=':
     case 'Enter':
       return { type: 'equals' }

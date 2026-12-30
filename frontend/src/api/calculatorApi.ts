@@ -1,5 +1,5 @@
 /** The operations the backend supports. */
-export type Operation = 'add'
+export type Operation = 'add' | 'subtract' | 'multiply' | 'divide'
 
 export interface Calculation {
   /** Every digit the backend keeps. Send this back when calculating further. */

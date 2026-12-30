@@ -120,6 +120,26 @@ describe('calculating', () => {
     expect(pendingText(press('2++'))).toBe('2 +')
   })
 
+  test('a different operator replaces the one before it', () => {
+    expect(pendingText(press('2+-'))).toBe('2 −')
+  })
+
+  test('each step keeps its own operation', () => {
+    const state = press('9-3+4=')
+    expect(pendingText(state)).toBe('9 − 3 + 4')
+    expect(nextStep(state)).toEqual({ operation: 'subtract', operand: '3' })
+    expect(nextStep(settle(state, answer('6')))).toEqual({
+      operation: 'add',
+      operand: '4',
+    })
+  })
+
+  test('steps run left to right, whatever the operators', () => {
+    const state = press('2+3*4=')
+    expect(nextStep(state)).toEqual({ operation: 'add', operand: '3' })
+    expect(pendingText(settle(state, answer('5')))).toBe('5 × 4')
+  })
+
   test('equals without a second number gives a hint and sends nothing', () => {
     const state = press('2+=')
     expect(state.hint).toBe('Enter a number after +')
