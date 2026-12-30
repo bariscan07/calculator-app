@@ -2,9 +2,29 @@
 
 A calculator with a React frontend and a Go backend. The backend does all the arithmetic, in decimal, so `0.1 + 0.2` is exactly `0.3`. The frontend handles input and display, and calls the backend over a small JSON API.
 
-Addition, subtraction, multiplication and division work today. Percent, square root, power and Docker support are planned.
+Addition, subtraction, multiplication and division work today. Percent, square root and power are planned.
 
-## Run it
+There are two ways to run it. Docker needs nothing else installed; running without Docker is better for changing the code.
+
+## Run it with Docker
+
+You need Docker with Compose, for example [Docker Desktop](https://docs.docker.com/get-started/get-docker/) or [Docker Engine](https://docs.docker.com/engine/install/). In the repository root:
+
+```sh
+docker compose up --build
+```
+
+Open <http://localhost:3000>. Press `Ctrl+C` to stop, then remove the containers with:
+
+```sh
+docker compose down
+```
+
+Only this computer can connect. If port 3000 is taken, change `3000` in `compose.yaml`. The API is on the same port, so in the [examples below](#api) replace `http://127.0.0.1:8080` with `http://localhost:3000`. `/healthz` is not available from outside the containers.
+
+If Docker Engine runs inside WSL on Windows, run these commands in the Linux terminal and leave it open. WSL shuts down soon after its last terminal closes, which stops the containers.
+
+## Run it without Docker
 
 You need [Go](https://go.dev/dl/) 1.27 or later and [Node.js](https://nodejs.org/) 26 or later (developed and tested with 26.15). Use two terminals, both starting in the repository root.
 
@@ -29,7 +49,7 @@ If PowerShell refuses to run `npm`, use `npm.cmd` instead.
 
 ### Configuration
 
-Both settings are optional environment variables.
+Both settings are optional environment variables for running without Docker.
 
 | Variable  | Used by  | Default                 | Meaning                                                               |
 | --------- | -------- | ----------------------- | --------------------------------------------------------------------- |
@@ -149,13 +169,17 @@ Returns `{"status":"ok"}` while the service is running.
 ## How it is organized
 
 ```
+compose.yaml              runs both sides together
 backend/
+  Dockerfile              builds the server into an otherwise empty image
   cmd/server/             starts and stops the server
   internal/calculator/    number parsing, arithmetic and rounding; no HTTP
   internal/httpapi/       JSON, validation, error codes and logging
-frontend/src/
-  api/                    the only code that calls the backend
-  calculator/             input logic, keyboard and components
+frontend/
+  Dockerfile              builds the page and serves it with nginx
+  nginx.conf              caching, and forwarding /api to the backend
+  src/api/                the only code that calls the backend
+  src/calculator/         input logic, keyboard and components
 ```
 
 ## Design decisions
@@ -175,3 +199,7 @@ frontend/src/
 **Limits on number size.** A short request such as `1e999999999` plus `1` could otherwise demand a huge amount of memory.
 
 **No CORS handling.** The frontend's server forwards `/api` to the backend, so the browser sees a single origin. A page hosted elsewhere cannot use the API directly.
+
+**Small images that do not run as root.** The Go and Node tools stay in the build stage. The backend image holds only the server program, which leaves little to attack or update. The cost is that it has no shell to open for debugging, so use `docker compose logs backend`.
+
+**Only the frontend is reachable in Docker.** nginx serves the page and forwards `/api`, as Vite does in development. There is one address to open and still a single origin. nginx looks up the backend's address again every few seconds, so the backend can be replaced without restarting the frontend. This ties `nginx.conf` to Docker's own DNS server, so the frontend image needs changes to run elsewhere.

@@ -9,7 +9,7 @@ Building, in five steps. Update this section when a step is finished.
 1. Done: addition end to end, with keyboard input and the loading, error, and service-unreachable states.
 2. Done: subtract, multiply, divide.
 3. Next: percent, square root, power.
-4. Docker: one Dockerfile per side plus a compose file.
+4. Done, ahead of step 3: Docker, with one Dockerfile per side plus a compose file.
 5. Final pass: follow the README from a fresh clone, regenerate the coverage reports, and check every deliverable.
 
 ## Deliverables
@@ -35,6 +35,7 @@ The project brief asks for these. All of them must be in the repository before t
 - Origin: the frontend server (Vite in development, the web server in Docker) forwards `/api` to the backend, so there is no CORS handling.
 - Division by zero, including `0 ÷ 0`: status 422 with the code `division_by_zero`.
 - Negative numbers: the minus key only subtracts, and an operator pressed after another replaces it. A `±` key is a candidate for step 3.
+- Docker: `compose.yaml` publishes only the frontend, on `127.0.0.1:3000`. nginx serves the page and forwards `/api`. The backend image is built from `scratch`, so it has no shell. Neither container runs as root.
 - Persistence: none.
 - Tooling: Vite, Vitest with React Testing Library, plain CSS modules. Docker runs both services together, but each side must also run without it.
 
@@ -95,7 +96,8 @@ Run the formatter, linter or vet, type check, tests, and build for each side you
 - Windows 11. The primary shell is PowerShell 5.1, which has no `&&`; Git Bash is also available.
 - `make` is not installed, so do not make it the only way to run something.
 - Check that `go`, `node`, and `npm` resolve before relying on them. Ask before installing tools or changing the system PATH.
-- Docker needs WSL 2 and Docker Desktop. Check that `docker` resolves before relying on it.
+- Docker Engine runs inside WSL 2 (Ubuntu), not Docker Desktop, so `docker` does not resolve in PowerShell or Git Bash. Run it as `wsl -d Ubuntu -- docker ...`, or from an Ubuntu terminal.
+- WSL stops Ubuntu, and every container in it, soon after its last session closes. Keep an Ubuntu terminal open or run `docker compose up` in the foreground.
 
 ## Commands
 
@@ -120,3 +122,8 @@ In `frontend/`:
 - Test: `npm test`, or one file with `npm test -- src/api`
 - Coverage: `npm run coverage`
 - Build: `npm run build`
+
+In the repository root, from an Ubuntu terminal:
+
+- Run both in Docker: `docker compose up --build` (opens on `http://localhost:3000`)
+- Remove the containers: `docker compose down`

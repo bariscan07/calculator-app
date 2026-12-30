@@ -1,0 +1,13 @@
+name: calculator
+
+services:
+  backend:
+    build: ./backend
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      # Only this computer can connect. The backend is reached through /api.
+      - "127.0.0.1:3000:8080"
